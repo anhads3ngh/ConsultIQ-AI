@@ -1,15 +1,36 @@
 # ConsultIQ AI
-Independent consulting portfolio prototype using fictional enterprise data. Open `index.html` in a browser; no dependencies or credentials required. Run `node test.js` to validate the financial model and prioritization controls.
+An independent AI and automation consulting portfolio, using fictional business processes. Not affiliated with IBM. No client outcomes are claimed.
 
-## Business problem
-A simulated enterprise has repetitive back-office tasks. The objective is to identify suitable automation pilots while protecting sensitive information and measuring benefits.
+**Static demo:** https://anhads3ngh.github.io/ConsultIQ-AI/ (requires GitHub Pages enabled).
+The static demo supports financial modelling, sensitivity analysis, CSV export and the opportunity register. The Python service enables trained text classification and persistent assessment history.
 
-## Method
-Discovery → baseline → issue tree → opportunity scoring → business case → risk review → pilot → benefits monitoring.
+## Run full stack locally
+Python 3.11–3.12 recommended.
+```sh
+python -m venv .venv
+source .venv/bin/activate # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+python -m uvicorn backend.main:app --reload
+```
+Open http://127.0.0.1:8000 and API docs at http://127.0.0.1:8000/docs.
 
-Annual released hours = workload × automation potential × adoption. Gross benefit = released hours × loaded hourly rate. Net annual benefit = gross benefit − recurring operating cost. Year-one ROI = (net annual benefit − implementation cost) / implementation cost. Payback assumes uniform monthly benefits. Released capacity is not necessarily cash savings; estimates exclude taxes, discounting and implementation ramp-up. Validate assumptions with a sponsor before any investment decision.
+## Docker
+```sh
+docker build -t consultiq .
+docker run --rm -p 127.0.0.1:8000:8000 -v consultiq-data:/data consultiq
+```
 
-The opportunity register uses a transparent rule, not a trained model or live LLM. High-risk opportunities require human review regardless of score. A future GenAI integration would require approved data, evaluation and access controls. No IBM affiliation or client deployment is claimed.
+## Architecture
+Browser (HTML/CSS/JS) → FastAPI → finance service / TF-IDF + logistic regression → SQLite assessment store.
+The financial dashboard works without network access. The API also implements server-side calculations, validation and sensitivity analysis. The classifier trains on 30 hand-authored synthetic examples at startup; its outputs are uncalibrated and have not been externally benchmarked. It is not an LLM. Explicit sensitive flags, keyword checks and uncertainty trigger human review. These controls are illustrative and do not guarantee safety. No authentication is implemented: run the service locally, with fictional data only. A public backend requires authentication, rate limiting, retention controls and hosting configuration.
 
-## Deliverables
-Interactive business case, adoption sensitivity analysis, CSV export, opportunity register, delivery roadmap, responsible AI controls, discovery brief and test suite. GitHub Pages compatible static files.
+## Financial assumptions
+Released hours = annual workload × automation potential × adoption. Gross benefit = released hours × loaded hourly rate. Annual net benefit = gross benefit − recurring costs. Year-one ROI = (net benefit − implementation cost) / implementation cost. Payback assumes uniform monthly net benefit. Released capacity is not necessarily cash savings; model excludes ramp-up, taxes and discounting.
+
+## Tests
+```sh
+python -m pytest -q
+node test.js
+node --check workspace.js
+```
+See discovery.md for consulting deliverables. GitHub Actions executes the tests on pushes and pull requests.
