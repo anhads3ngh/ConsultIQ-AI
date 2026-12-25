@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - run: |
           mkdir -p site
           cp index.html workspace.css workspace.js model.js site/
